@@ -1,413 +1,121 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Math Practice</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: #f0f4f8; color: #1a202c;
-    display: flex; justify-content: center; align-items: center;
-    min-height: 100vh; padding: 20px;
-  }
-  .card {
-    background: #fff; border-radius: 16px; padding: 32px;
-    max-width: 480px; width: 100%; box-shadow: 0 4px 24px rgba(0,0,0,0.1);
-    text-align: center;
-  }
-  h1 { font-size: 1.8rem; margin-bottom: 8px; }
-  .points-display {
-    font-size: 1.2rem; color: #6366f1; font-weight: 600; margin-bottom: 24px;
-  }
-  .question {
-    font-size: 2rem; font-weight: 700; margin: 24px 0; color: #1e293b;
-  }
-  input, button, select {
-    font-size: 1.1rem; padding: 12px 20px; border-radius: 10px;
-    border: 2px solid #e2e8f0; outline: none; width: 100%; margin-bottom: 12px;
-  }
-  input:focus { border-color: #6366f1; }
-  button {
-    background: #6366f1; color: #fff; border: none;
-    cursor: pointer; font-weight: 600; transition: background 0.2s;
-  }
-  button:hover { background: #4f46e5; }
-  button:active { transform: scale(0.98); }
-  .feedback {
-    font-size: 1.3rem; font-weight: 700; margin: 16px 0; min-height: 40px;
-  }
-  .correct { color: #16a34a; }
-  .incorrect { color: #dc2626; }
-  .streak { font-size: 0.95rem; color: #64748b; margin-bottom: 16px; }
-  select { background: #fff; }
-  .settings { display: flex; gap: 8px; margin-bottom: 16px; }
-  .settings select { flex: 1; }
-  .btn-secondary { background: #e2e8f0; color: #475569; }
-  .btn-secondary:hover { background: #cbd5e1; }
-  @keyframes pop {
-    0% { transform: scale(0); opacity: 0; }
-    80% { transform: scale(1.2); }
-    100% { transform: scale(1); opacity: 1; }
-  }
-  .celebration { animation: pop 0.4s ease-out; }
-  .leaderboard { margin-top: 24px; text-align: left; }
-  .leaderboard h2 { font-size: 1.1rem; color: #6366f1; margin-bottom: 12px; text-align: center; }
-  .lb-row {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 8px 12px; border-radius: 8px; margin-bottom: 6px;
-    background: #f8fafc; font-size: 0.95rem;
-  }
-  .lb-row.gold   { background: #fef9c3; font-weight: 700; }
-  .lb-row.silver { background: #f1f5f9; font-weight: 600; }
-  .lb-row.bronze { background: #fdf4e7; font-weight: 600; }
-  .lb-rank { width: 28px; color: #94a3b8; font-weight: 700; }
-  .lb-name { flex: 1; padding: 0 8px; }
-  .lb-pts { color: #6366f1; font-weight: 700; }
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f0f4f8;color:#1a202c;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:20px}
+.card{background:#fff;border-radius:16px;padding:32px;max-width:480px;width:100%;box-shadow:0 4px 24px rgba(0,0,0,.1);text-align:center}
+h1{font-size:1.8rem;margin-bottom:8px}.points-display{font-size:1.2rem;color:#6366f1;font-weight:600;margin-bottom:24px}
+.question{font-size:2rem;font-weight:700;margin:24px 0;color:#1e293b}
+input,button{font-size:1.1rem;padding:12px 20px;border-radius:10px;border:2px solid #e2e8f0;outline:none;width:100%;margin-bottom:12px}
+input:focus{border-color:#6366f1}button{background:#6366f1;color:#fff;border:none;cursor:pointer;font-weight:600}button:hover{background:#4f46e5}
+.feedback{font-size:1.3rem;font-weight:700;margin:16px 0;min-height:40px}.correct{color:#16a34a}.incorrect{color:#dc2626}
+.streak{font-size:.95rem;color:#64748b;margin-bottom:16px}.btn-secondary{background:#e2e8f0;color:#475569}.btn-secondary:hover{background:#cbd5e1}
+.leaderboard{margin-top:24px;text-align:left}.leaderboard h2{font-size:1.1rem;color:#6366f1;margin-bottom:12px;text-align:center}
+.lb-row{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:8px;margin-bottom:6px;background:#f8fafc;font-size:.95rem}
+.lb-row.gold{background:#fef9c3;font-weight:700}.lb-row.silver{background:#f1f5f9;font-weight:600}.lb-row.bronze{background:#fdf4e7;font-weight:600}
+.lb-rank{width:28px;color:#94a3b8;font-weight:700}.lb-name{flex:1;padding:0 8px}.lb-pts{color:#6366f1;font-weight:700}
+.note{font-size:.82rem;color:#64748b;line-height:1.4;margin:8px 0 14px}.error{color:#b91c1c;font-size:.9rem;margin:8px 0}.hidden{display:none!important}
 </style>
 </head>
-<body>
-
-<div class="card" id="app">
-
-  <!-- Login Screen -->
-  <div id="login-screen">
-    <h1>🧮 Math Practice</h1>
-    <p style="margin-bottom:24px; color:#64748b;">Enter your name to start</p>
-    <input type="text" id="name-input" placeholder="Your name" autocomplete="off">
-    <button id="start-btn">Let's Go!</button>
-    <div class="leaderboard">
-      <h2>🏆 Top 10</h2>
-      <div id="leaderboard-list"><p style="color:#94a3b8;text-align:center;">Loading...</p></div>
-    </div>
-  </div>
-
-  <!-- Quiz Screen -->
-  <div id="quiz-screen" style="display:none;">
-    <h1>🧮 Math Practice</h1>
-    <div class="points-display">
-      <span id="student-name"></span> — <span id="points">0</span> points
-    </div>
-    <div class="question" id="question-text">Loading...</div>
-    <div class="feedback" id="feedback"></div>
-    <input type="number" id="answer-input" placeholder="Your answer" inputmode="decimal">
-    <button id="submit-btn">Submit</button>
-    <div class="streak" id="streak-display"></div>
-    <button class="btn-secondary" id="logout-btn">Change Student</button>
-    <div class="leaderboard">
-      <h2>🏆 Top 10</h2>
-      <div id="quiz-leaderboard-list"><p style="color:#94a3b8;text-align:center;">Loading...</p></div>
-    </div>
-  </div>
-
+<body><div class="card" id="app">
+<div id="login-screen">
+<h1>🧮 Math Practice</h1><p style="margin:8px 0 20px;color:#64748b">Enter your classroom code and name to start</p>
+<input id="class-code" type="text" placeholder="Classroom code" autocomplete="off" autocapitalize="characters" maxlength="20">
+<input id="name-input" type="text" placeholder="Your name" autocomplete="off" maxlength="40">
+<button id="start-btn">Let's Go!</button><p class="note">Your teacher will give you the classroom code. You do not need an email or password.</p>
+<div id="login-error" class="error" role="alert"></div>
+<div class="leaderboard"><h2>🏆 Classroom Top 10</h2><div id="leaderboard-list"><p style="color:#94a3b8;text-align:center">Enter your classroom code to view scores</p></div></div>
 </div>
-
+<div id="quiz-screen" class="hidden">
+<h1>🧮 Math Practice</h1><div class="points-display"><span id="student-name"></span> — <span id="points">0</span> points</div>
+<div class="question" id="question-text">Loading...</div><div class="feedback" id="feedback"></div>
+<input type="number" id="answer-input" placeholder="Your answer" inputmode="decimal"><button id="submit-btn">Submit</button>
+<div class="streak" id="streak-display"></div><button class="btn-secondary" id="logout-btn">Change Student / Class</button>
+<div class="leaderboard"><h2>🏆 Classroom Top 10</h2><div id="quiz-leaderboard-list"></div></div>
+</div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
-
 <script>
-  // ========== FIREBASE CONFIG ==========
-  const firebaseConfig = {
-  apiKey: "AIzaSyAzvhvP1xYTvoW1SPURneDwpdCYj_NXAFk",
-  authDomain: "student-math-practice.firebaseapp.com",
-  projectId: "student-math-practice",
-  storageBucket: "student-math-practice.firebasestorage.app",
-  messagingSenderId: "817731587245",
-  appId: "1:817731587245:web:13aa1c244f7ce18e0cca24"
+const firebaseConfig = {
+  apiKey: "REPLACE_WITH_YOUR_FIREBASE_API_KEY",
+  authDomain: "REPLACE_WITH_YOUR_PROJECT_ID.firebaseapp.com",
+  databaseURL: "https://REPLACE_WITH_YOUR_DATABASE_NAME-default-rtdb.firebaseio.com",
+  projectId: "REPLACE_WITH_YOUR_PROJECT_ID",
+  storageBucket: "REPLACE_WITH_YOUR_PROJECT_ID.firebasestorage.app",
+  messagingSenderId: "REPLACE_WITH_YOUR_MESSAGING_SENDER_ID",
+  appId: "REPLACE_WITH_YOUR_APP_ID"
 };
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(), db=firebase.database();
+let studentName="",classCode="",studentUid="",points=0,streak=0,currentAnswer=0,answered=false;
 
-  firebase.initializeApp(firebaseConfig);
-  const db = firebase.database();
-
-  // ========== STATE ==========
-  let studentName   = "";
-  let studentKey    = "";
-  let points        = 0;
-  let streak        = 0;
-  let currentAnswer = 0;
-  let answered      = false;
-
-  // ========== HELPERS ==========
-  function randInt(min, max) {
-    return Math.floor(Math.random() * (max - min + 1)) + min;
-  }
-
-  // ========== QUESTION GENERATORS ==========
-  function multiplicationFact() {
-    const a = randInt(1, 12), b = randInt(1, 12);
-    return { q: `What is ${a} x ${b}?`, a: a * b };
-  }
-
-  function twoDigitOneDigit() {
-    const a = randInt(10, 99), b = randInt(2, 9);
-    return { q: `What is ${a} x ${b}?`, a: a * b };
-  }
-
-  function twoDigitTwoDigit() {
-    const a = randInt(10, 99), b = randInt(10, 99);
-    return { q: `What is ${a} x ${b}?`, a: a * b };
-  }
-
-  function divisionQuestion() {
-    const answer = randInt(2, 50), divisor = randInt(2, 12);
-    return { q: `What is ${answer * divisor} / ${divisor}?`, a: answer };
-  }
-
-  function twoDigitAddition() {
-    const a = randInt(10, 99), b = randInt(10, 99);
-    return { q: `What is ${a} + ${b}?`, a: a + b };
-  }
-
-  function twoDigitSubtraction() {
-    const a = randInt(10, 99), b = randInt(10, 99);
-    const big = Math.max(a, b), small = Math.min(a, b);
-    return { q: `What is ${big} - ${small}?`, a: big - small };
-  }
-
-  function threeDigitAddition() {
-    const a = randInt(100, 999), b = randInt(100, 999);
-    return { q: `What is ${a} + ${b}?`, a: a + b };
-  }
-
-  function threeDigitSubtraction() {
-    const a = randInt(100, 999), b = randInt(100, 999);
-    const big = Math.max(a, b), small = Math.min(a, b);
-    return { q: `What is ${big} - ${small}?`, a: big - small };
-  }
-
-  function roundingQuestion() {
-    const number = +(Math.random() * 100).toFixed(3);
-    if (Math.random() < 0.49) {
-      return { q: `Round ${number} to the nearest tenth`, a: Number(number.toFixed(1)) };
-    }
-    return { q: `Round ${number} to the nearest hundredth`, a: Number(number.toFixed(2)) };
-  }
-
-  function comparingDecimals() {
-    let a, b;
-    do {
-      a = +(Math.random() * 10).toFixed(2);
-      b = +(Math.random() * 10).toFixed(2);
-    } while (a === b);
-    return {
-      q: `Which is greater: ${a} or ${b}? (type the greater number)`,
-      a: Math.max(a, b)
-    };
-  }
-
-  function placeValueQuestion() {
-    // Build number explicitly so positions are unambiguous
-    // whole part: 10–999, decimal part: exactly 3 digits
-    const whole   = randInt(10, 999);
-    const tenths_digit      = randInt(0, 9);
-    const hundredths_digit  = randInt(0, 9);
-    const thousandths_digit = randInt(0, 9);
-
-    const numStr = `${whole}.${tenths_digit}${hundredths_digit}${thousandths_digit}`;
-    const number = parseFloat(numStr);
-
-    // Whole-part places — read digits from the whole number string
-    const wholeStr = String(whole);
-    const onesDigit     = Number(wholeStr[wholeStr.length - 1]);
-    const tensDigit     = wholeStr.length >= 2 ? Number(wholeStr[wholeStr.length - 2]) : null;
-    const hundredsDigit = wholeStr.length >= 3 ? Number(wholeStr[wholeStr.length - 3]) : null;
-
-    // Build pool of valid place options
-    const options = [
-      { name: "tenths",      answer: tenths_digit },
-      { name: "hundredths",  answer: hundredths_digit },
-      { name: "thousandths", answer: thousandths_digit },
-      { name: "ones",        answer: onesDigit },
-      { name: "tens",        answer: tensDigit },
-    ];
-    if (hundredsDigit !== null) {
-      options.push({ name: "hundreds", answer: hundredsDigit });
-    }
-
-    const chosen = options[randInt(0, options.length - 1)];
-    return {
-      q: `In the number ${numStr}, what digit is in the ${chosen.name} place?`,
-      a: chosen.answer
-    };
-  }
-
-  function measurementConversion() {
-    const conversions = [
-      { q: (n) => `${n * 100} cm = ? m`,           a: (n) => n,        ns: [1,2,3,4,5,6,7,8,9,10] },
-      { q: (n) => `${n} m = ? cm`,                  a: (n) => n * 100,  ns: [1,2,3,4,5,6,7,8,9,10] },
-      { q: (n) => `${n * 1000} m = ? km`,           a: (n) => n,        ns: [1,2,3,4,5] },
-      { q: (n) => `${n} km = ? m`,                  a: (n) => n * 1000, ns: [1,2,3,4,5] },
-      { q: (n) => `${n * 10} mm = ? cm`,            a: (n) => n,        ns: [1,2,3,4,5,6,7,8,9,10] },
-      { q: (n) => `${n} cm = ? mm`,                 a: (n) => n * 10,   ns: [1,2,3,4,5,6,7,8,9,10] },
-      { q: (n) => `${n * 1000} g = ? kg`,           a: (n) => n,        ns: [1,2,3,4,5] },
-      { q: (n) => `${n} kg = ? g`,                  a: (n) => n * 1000, ns: [1,2,3,4,5] },
-      { q: (n) => `${n * 60} seconds = ? minutes`,  a: (n) => n,        ns: [1,2,3,4,5,6,7,8,9,10] },
-      { q: (n) => `${n} minutes = ? seconds`,       a: (n) => n * 60,   ns: [1,2,3,4,5,6,7,8,9,10] },
-      { q: (n) => `${n * 60} minutes = ? hours`,    a: (n) => n,        ns: [1,2,3,4,5,6,7,8,9,10,11,12] },
-      { q: (n) => `${n} hours = ? minutes`,         a: (n) => n * 60,   ns: [1,2,3,4,5,6,7,8,9,10,11,12] },
-    ];
-    const c = conversions[randInt(0, conversions.length - 1)];
-    const n = c.ns[randInt(0, c.ns.length - 1)];
-    return { q: c.q(n), a: c.a(n) };
-  }
-
-  function solveForX() {
-    const a = randInt(1, 10);
-    const x = randInt(1, 20);
-    const b = randInt(0, 20);
-    const c = a * x + b;
-    const qStr = b === 0
-      ? `Solve for x: ${a}x = ${c}`
-      : `Solve for x: ${a}x + ${b} = ${c}`;
-    return { q: qStr, a: x };
-  }
-
-  const generators = [
-    multiplicationFact,
-    twoDigitOneDigit,
-    twoDigitTwoDigit,
-    divisionQuestion,
-    twoDigitAddition,
-    twoDigitSubtraction,
-    threeDigitAddition,
-    threeDigitSubtraction,
-    roundingQuestion,
-    comparingDecimals,
-    placeValueQuestion,
-    measurementConversion,
-    solveForX
-  ];
-
-  // ========== LEADERBOARD ==========
-  // Reverted to original working logic — reads all students,
-  // sorts by points, renders top 10 into whichever container ID is passed
-  function loadLeaderboard(containerId) {
-    db.ref("students").once("value").then(snapshot => {
-      const list = document.getElementById(containerId);
-      if (!snapshot.exists()) {
-        list.innerHTML = "<p style='color:#94a3b8;text-align:center;'>No scores yet</p>";
-        return;
-      }
-      const entries = [];
-      snapshot.forEach(child => {
-        entries.push({ id: child.key, ...child.val() });
-      });
-      entries.sort((a, b) => (b.points || 0) - (a.points || 0));
-      const medals   = ["🥇", "🥈", "🥉"];
-      const rowClass = ["gold", "silver", "bronze"];
-      list.innerHTML = entries.slice(0, 10).map((s, i) => `
-        <div class="lb-row ${rowClass[i] || ''}">
-          <span class="lb-rank">${medals[i] || (i + 1)}</span>
-          <span class="lb-name">${s.name || s.id}</span>
-          <span class="lb-pts">${s.points || 0} pts</span>
-        </div>
-      `).join("");
-    });
-  }
-
-  // ========== APP FUNCTIONS ==========
-  function generateQuestion() {
-    answered = false;
-    document.getElementById("feedback").textContent = "";
-    document.getElementById("answer-input").value = "";
-    document.getElementById("answer-input").focus();
-    const questionObj = generators[randInt(0, generators.length - 1)]();
-    currentAnswer = questionObj.a;
-    document.getElementById("question-text").textContent = questionObj.q;
-  }
-
-  async function startApp() {
-    const name = document.getElementById("name-input").value.trim();
-    if (!name) return;
-    studentName = name;
-    studentKey  = name.toLowerCase().replace(/[^a-z0-9]/g, "_");
-    try {
-      const snapshot = await db.ref("students/" + studentKey).once("value");
-      if (snapshot.exists()) {
-        points = snapshot.val().points || 0;
-      } else {
-        points = 0;
-        await db.ref("students/" + studentKey).set({
-          name: studentName, points: 0, correct: 0, attempted: 0
-        });
-      }
-      document.getElementById("student-name").textContent = studentName;
-      document.getElementById("points").textContent = points;
-      document.getElementById("login-screen").style.display = "none";
-      document.getElementById("quiz-screen").style.display = "block";
-      generateQuestion();
-      loadLeaderboard("quiz-leaderboard-list");
-    } catch (err) {
-      alert("Could not connect. Check your Firebase config.\n\n" + err.message);
-    }
-  }
-
-  async function checkAnswer() {
-    if (answered) { generateQuestion(); return; }
-    const input = document.getElementById("answer-input").value.trim();
-    if (input === "") return;
-    const userAnswer = parseFloat(input);
-    const feedback   = document.getElementById("feedback");
-    answered = true;
-
-    const snap = await db.ref("students/" + studentKey).once("value");
-    const data = snap.val() || {};
-    const prevCorrect   = data.correct   || 0;
-    const prevAttempted = data.attempted || 0;
-
-    if (userAnswer === currentAnswer) {
-      streak++;
-      const bonus = streak >= 5 ? 1 : 0;
-      const total = 1 + bonus;
-      points += total;
-      feedback.className = "feedback correct celebration";
-      let msg = `Correct! +${total} point${total > 1 ? "s" : ""}`;
-      if (bonus) msg += " (streak bonus!)";
-      feedback.textContent = msg;
-      await db.ref("students/" + studentKey).update({
-        points:    points,
-        correct:   prevCorrect + 1,
-        attempted: prevAttempted + 1
-      });
-      document.getElementById("points").textContent = points;
-      loadLeaderboard("quiz-leaderboard-list");
-    } else {
-      streak = 0;
-      feedback.className = "feedback incorrect";
-      feedback.textContent = `The answer was ${currentAnswer}`;
-      await db.ref("students/" + studentKey).update({
-        attempted: prevAttempted + 1
-      });
-    }
-
-    document.getElementById("streak-display").textContent =
-      streak > 1 ? `${streak} in a row!` : "";
-
-    setTimeout(() => { if (answered) generateQuestion(); }, 2000);
-  }
-
-  function logout() {
-    studentName = ""; studentKey = ""; points = 0; streak = 0; answered = false;
-    document.getElementById("quiz-screen").style.display = "none";
-    document.getElementById("login-screen").style.display = "block";
-    document.getElementById("name-input").value = "";
-    loadLeaderboard("leaderboard-list");
-  }
-
-  // ========== EVENT LISTENERS ==========
-  document.addEventListener("DOMContentLoaded", () => {
-    document.getElementById("start-btn").addEventListener("click", startApp);
-    document.getElementById("submit-btn").addEventListener("click", checkAnswer);
-    document.getElementById("logout-btn").addEventListener("click", logout);
-    document.getElementById("name-input").addEventListener("keydown", e => {
-      if (e.key === "Enter") startApp();
-    });
-    document.getElementById("answer-input").addEventListener("keydown", e => {
-      if (e.key === "Enter") checkAnswer();
-    });
-    loadLeaderboard("leaderboard-list");
-  });
-</script>
-</body>
-</html>
+function randInt(min,max){return Math.floor(Math.random()*(max-min+1))+min}
+function multiplicationFact(){const a=randInt(1,12),b=randInt(1,12);return{q:`What is ${a} x ${b}?`,a:a*b}}
+function twoDigitOneDigit(){const a=randInt(10,99),b=randInt(2,9);return{q:`What is ${a} x ${b}?`,a:a*b}}
+function twoDigitTwoDigit(){const a=randInt(10,99),b=randInt(10,99);return{q:`What is ${a} x ${b}?`,a:a*b}}
+function divisionQuestion(){const answer=randInt(2,50),divisor=randInt(2,12);return{q:`What is ${answer*divisor} / ${divisor}?`,a:answer}}
+function twoDigitAddition(){const a=randInt(10,99),b=randInt(10,99);return{q:`What is ${a} + ${b}?`,a:a+b}}
+function twoDigitSubtraction(){const a=randInt(10,99),b=randInt(10,99),big=Math.max(a,b),small=Math.min(a,b);return{q:`What is ${big} - ${small}?`,a:big-small}}
+function threeDigitAddition(){const a=randInt(100,999),b=randInt(100,999);return{q:`What is ${a} + ${b}?`,a:a+b}}
+function threeDigitSubtraction(){const a=randInt(100,999),b=randInt(100,999),big=Math.max(a,b),small=Math.min(a,b);return{q:`What is ${big} - ${small}?`,a:big-small}}
+function roundingQuestion(){const n=+(Math.random()*100).toFixed(3);return Math.random()<.49?{q:`Round ${n} to the nearest tenth`,a:Number(n.toFixed(1))}:{q:`Round ${n} to the nearest hundredth`,a:Number(n.toFixed(2))}}
+function comparingDecimals(){let a,b;do{a=+(Math.random()*10).toFixed(2);b=+(Math.random()*10).toFixed(2)}while(a===b);return{q:`Which is greater: ${a} or ${b}? (type the greater number)`,a:Math.max(a,b)}}
+function placeValueQuestion(){const whole=randInt(10,999),t=randInt(0,9),h=randInt(0,9),th=randInt(0,9),numStr=`${whole}.${t}${h}${th}`,ws=String(whole),opts=[{name:"tenths",answer:t},{name:"hundredths",answer:h},{name:"thousandths",answer:th},{name:"ones",answer:Number(ws.at(-1))},{name:"tens",answer:Number(ws.at(-2))}];if(ws.length===3)opts.push({name:"hundreds",answer:Number(ws[0])});const o=opts[randInt(0,opts.length-1)];return{q:`In the number ${numStr}, what digit is in the ${o.name} place?`,a:o.answer}}
+function measurementConversion(){const cs=[
+{q:n=>`${n*100} cm = ? m`,a:n=>n,ns:[1,2,3,4,5,6,7,8,9,10]},
+{q:n=>`${n} m = ? cm`,a:n=>n*100,ns:[1,2,3,4,5,6,7,8,9,10]},
+{q:n=>`${n*1000} m = ? km`,a:n=>n,ns:[1,2,3,4,5]},
+{q:n=>`${n} km = ? m`,a:n=>n*1000,ns:[1,2,3,4,5]},
+{q:n=>`${n*10} mm = ? cm`,a:n=>n,ns:[1,2,3,4,5,6,7,8,9,10]},
+{q:n=>`${n} cm = ? mm`,a:n=>n*10,ns:[1,2,3,4,5,6,7,8,9,10]},
+{q:n=>`${n*1000} g = ? kg`,a:n=>n,ns:[1,2,3,4,5]},
+{q:n=>`${n} kg = ? g`,a:n=>n*1000,ns:[1,2,3,4,5]},
+{q:n=>`${n*60} seconds = ? minutes`,a:n=>n,ns:[1,2,3,4,5,6,7,8,9,10]},
+{q:n=>`${n} minutes = ? seconds`,a:n=>n*60,ns:[1,2,3,4,5,6,7,8,9,10]},
+{q:n=>`${n*60} minutes = ? hours`,a:n=>n,ns:[1,2,3,4,5,6,7,8,9,10,11,12]},
+{q:n=>`${n} hours = ? minutes`,a:n=>n*60,ns:[1,2,3,4,5,6,7,8,9,10,11,12]}];const c=cs[randInt(0,cs.length-1)],n=c.ns[randInt(0,c.ns.length-1)];return{q:c.q(n),a:c.a(n)}}
+function solveForX(){const a=randInt(1,10),x=randInt(1,20),b=randInt(0,20),c=a*x+b;return{q:b===0?`Solve for x: ${a}x = ${c}`:`Solve for x: ${a}x + ${b} = ${c}`,a:x}}
+const generators=[multiplicationFact,twoDigitOneDigit,twoDigitTwoDigit,divisionQuestion,twoDigitAddition,twoDigitSubtraction,threeDigitAddition,threeDigitSubtraction,roundingQuestion,comparingDecimals,placeValueQuestion,measurementConversion,solveForX];
+function safeText(el,value){el.textContent=String(value)}
+function renderLeaderboard(containerId,snapshot){const el=document.getElementById(containerId);el.replaceChildren();if(!snapshot.exists()){el.textContent="No scores yet";return}const arr=[];snapshot.forEach(ch=>arr.push({id:ch.key,...ch.val()}));arr.sort((a,b)=>(b.points||0)-(a.points||0));arr.slice(0,10).forEach((s,i)=>{const row=document.createElement("div");row.className=`lb-row ${["gold","silver","bronze"][i]||""}`;const rank=document.createElement("span");rank.className="lb-rank";rank.textContent=["🥇","🥈","🥉"][i]||String(i+1);const name=document.createElement("span");name.className="lb-name";name.textContent=s.name||"Student";const pts=document.createElement("span");pts.className="lb-pts";pts.textContent=`${s.points||0} pts`;row.append(rank,name,pts);el.append(row)})}
+async function loadLeaderboard(id){if(!classCode)return;try{const s=await db.ref(`classrooms/${classCode}/students`).once("value");renderLeaderboard(id,s)}catch(e){document.getElementById(id).textContent="Leaderboard unavailable for this classroom."}}
+function generateQuestion(){answered=false;safeText(document.getElementById("feedback"),"");document.getElementById("feedback").className="feedback";document.getElementById("answer-input").value="";const q=generators[randInt(0,generators.length-1)]();currentAnswer=q.a;safeText(document.getElementById("question-text"),q.q)}
+async function startApp(){
+ const name=document.getElementById("name-input").value.trim(),code=document.getElementById("class-code").value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g,"");
+ const err=document.getElementById("login-error");err.textContent="";
+ if(!name||!code){err.textContent="Enter your name and classroom code.";return}
+ if(name.length>40||code.length<8){err.textContent="Check the name and classroom code. Codes must be at least 8 characters.";return}
+ const btn=document.getElementById("start-btn");btn.disabled=true;btn.textContent="Connecting...";
+ try{
+   const cred=auth.currentUser?{user:auth.currentUser}:await auth.signInAnonymously();
+   studentUid=cred.user.uid;studentName=name;classCode=code;
+   const ref=db.ref(`classrooms/${classCode}/students/${studentUid}`),snap=await ref.once("value");
+   if(snap.exists()){const d=snap.val();points=d.points||0;await ref.update({name:studentName,lastSeen:firebase.database.ServerValue.TIMESTAMP})}
+   else{points=0;await ref.set({name:studentName,points:0,correct:0,attempted:0,createdAt:firebase.database.ServerValue.TIMESTAMP})}
+   safeText(document.getElementById("student-name"),studentName);safeText(document.getElementById("points"),points);
+   document.getElementById("login-screen").classList.add("hidden");document.getElementById("quiz-screen").classList.remove("hidden");
+   generateQuestion();await loadLeaderboard("quiz-leaderboard-list");
+ }catch(e){err.textContent=e.code==="PERMISSION_DENIED"?"That classroom code was not found or access was denied. Check the code with your teacher.":`Could not connect: ${e.message}`}
+ finally{btn.disabled=false;btn.textContent="Let's Go!"}
+}
+async function checkAnswer(){
+ if(answered){generateQuestion();return}const raw=document.getElementById("answer-input").value.trim();if(raw==="")return;
+ const userAnswer=Number(raw);if(!Number.isFinite(userAnswer))return;answered=true;
+ const feedback=document.getElementById("feedback"),ref=db.ref(`classrooms/${classCode}/students/${studentUid}`);
+ try{
+  const snap=await ref.once("value");if(!snap.exists())throw new Error("Student record not found.");const data=snap.val(),prevCorrect=data.correct||0,prevAttempted=data.attempted||0;
+  if(userAnswer===currentAnswer){streak++;const bonus=streak>=5?1:0,total=1+bonus;points+=total;feedback.className="feedback correct";feedback.textContent=`Correct! +${total} point${total>1?"s":""}${bonus?" (streak bonus!)":""}`;await ref.update({points,correct:prevCorrect+1,attempted:prevAttempted+1});safeText(document.getElementById("points"),points);await loadLeaderboard("quiz-leaderboard-list")}
+  else{streak=0;feedback.className="feedback incorrect";feedback.textContent=`The answer was ${currentAnswer}`;await ref.update({attempted:prevAttempted+1})}
+  safeText(document.getElementById("streak-display"),streak>1?`${streak} in a row!`:"");
+  setTimeout(()=>{if(answered)generateQuestion()},2000);
+ }catch(e){answered=false;feedback.className="feedback incorrect";feedback.textContent="Could not save your answer. Check your connection and try again.";console.error(e)}
+}
+function logout(){studentName="";classCode="";points=0;streak=0;answered=false;document.getElementById("quiz-screen").classList.add("hidden");document.getElementById("login-screen").classList.remove("hidden");document.getElementById("name-input").value="";document.getElementById("class-code").value="";document.getElementById("leaderboard-list").textContent="Enter your classroom code to view scores"}
+document.addEventListener("DOMContentLoaded",()=>{
+ document.getElementById("start-btn").addEventListener("click",startApp);document.getElementById("submit-btn").addEventListener("click",checkAnswer);document.getElementById("logout-btn").addEventListener("click",logout);
+ document.getElementById("name-input").addEventListener("keydown",e=>{if(e.key==="Enter")startApp()});document.getElementById("class-code").addEventListener("keydown",e=>{if(e.key==="Enter")startApp()});document.getElementById("answer-input").addEventListener("keydown",e=>{if(e.key==="Enter")checkAnswer()});
+});
+</script></body></html>

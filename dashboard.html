@@ -1,198 +1,61 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Teacher Dashboard</title>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Teacher Dashboard</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: #f0f4f8; color: #1a202c; padding: 32px 20px;
-  }
-  h1 { font-size: 1.8rem; margin-bottom: 6px; }
-  .subtitle { color: #64748b; margin-bottom: 28px; font-size: 0.95rem; }
-  .refresh-btn {
-    display: inline-block; margin-bottom: 24px;
-    padding: 10px 20px; background: #6366f1; color: #fff;
-    border: none; border-radius: 10px; font-size: 1rem;
-    cursor: pointer; font-weight: 600;
-  }
-  .refresh-btn:hover { background: #4f46e5; }
-  table {
-    width: 100%; border-collapse: collapse;
-    background: #fff; border-radius: 16px;
-    overflow: hidden; box-shadow: 0 4px 24px rgba(0,0,0,0.08);
-  }
-  thead { background: #6366f1; color: #fff; }
-  th, td { padding: 14px 18px; text-align: left; font-size: 0.95rem; }
-  th { font-weight: 600; letter-spacing: 0.03em; }
-  tr:nth-child(even) td { background: #f8fafc; }
-  tr:hover td { background: #eff6ff; }
-  .accuracy-bar-wrap {
-    background: #e2e8f0; border-radius: 99px;
-    height: 10px; width: 100px; display: inline-block;
-    vertical-align: middle; margin-left: 8px;
-  }
-  .accuracy-bar {
-    background: #16a34a; border-radius: 99px;
-    height: 10px; transition: width 0.4s;
-  }
-  .accuracy-bar.mid { background: #f59e0b; }
-  .accuracy-bar.low { background: #dc2626; }
-  .acc-label { font-weight: 600; }
-  .no-data { text-align: center; color: #94a3b8; padding: 40px; }
-  .summary { display: flex; gap: 16px; margin-bottom: 28px; flex-wrap: wrap; }
-  .summary-card {
-    background: #fff; border-radius: 12px; padding: 16px 24px;
-    box-shadow: 0 2px 12px rgba(0,0,0,0.07); flex: 1; min-width: 140px;
-  }
-  .summary-card .label {
-    font-size: 0.8rem; color: #64748b;
-    text-transform: uppercase; letter-spacing: 0.05em;
-  }
-  .summary-card .value {
-    font-size: 1.8rem; font-weight: 700; color: #6366f1; margin-top: 4px;
-  }
-</style>
-</head>
-<body>
-
-<h1>📊 Teacher Dashboard</h1>
-<p class="subtitle">Student performance overview</p>
-
-<div class="summary">
-  <div class="summary-card">
-    <div class="label">Students</div>
-    <div class="value" id="stat-students">—</div>
-  </div>
-  <div class="summary-card">
-    <div class="label">Total Questions</div>
-    <div class="value" id="stat-attempted">—</div>
-  </div>
-  <div class="summary-card">
-    <div class="label">Avg Accuracy</div>
-    <div class="value" id="stat-accuracy">—</div>
-  </div>
-  <div class="summary-card">
-    <div class="label">Top Score</div>
-    <div class="value" id="stat-top">—</div>
-  </div>
-</div>
-
-<button class="refresh-btn" id="refresh-btn">Refresh</button>
-
-<table>
-  <thead>
-    <tr>
-      <th>#</th>
-      <th>Student</th>
-      <th>Points</th>
-      <th>Correct</th>
-      <th>Attempted</th>
-      <th>Accuracy</th>
-    </tr>
-  </thead>
-  <tbody id="teacher-student-table">
-    <tr><td colspan="6" class="no-data">Loading...</td></tr>
-  </tbody>
-</table>
-
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-
+*{box-sizing:border-box}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f0f4f8;color:#1a202c;padding:32px 20px;margin:0}
+main{max-width:1100px;margin:auto}h1{font-size:1.8rem;margin-bottom:6px}.subtitle{color:#64748b;margin-bottom:24px}
+.panel,.summary-card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,.07);margin-bottom:18px}
+input,button,select{font:inherit;padding:11px 14px;border-radius:9px;border:1px solid #cbd5e1;margin:4px 6px 4px 0}button{background:#6366f1;color:white;border:0;cursor:pointer;font-weight:600}button.secondary{background:#e2e8f0;color:#334155}button:disabled{opacity:.6;cursor:wait}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row input{flex:1;min-width:180px}.error{color:#b91c1c}.success{color:#166534}.hidden{display:none!important}
+.summary{display:flex;gap:16px;margin:20px 0;flex-wrap:wrap}.summary-card{flex:1;min-width:140px;margin:0}.label{font-size:.8rem;color:#64748b;text-transform:uppercase}.value{font-size:1.8rem;font-weight:700;color:#6366f1;margin-top:4px}
+table{width:100%;border-collapse:collapse;background:white;border-radius:12px;overflow:hidden}thead{background:#6366f1;color:white}th,td{padding:13px 16px;text-align:left;font-size:.94rem}tr:nth-child(even) td{background:#f8fafc}.no-data{text-align:center;color:#94a3b8;padding:35px}
+.code{font-size:1.2rem;font-weight:800;letter-spacing:.08em;color:#4338ca}.small{font-size:.86rem;color:#64748b;line-height:1.5}
+</style></head><body><main>
+<h1>📊 Teacher Dashboard</h1><p class="subtitle">Sign in to manage your classroom and view student practice.</p>
+<section id="auth-panel" class="panel"><h2 id="auth-title">Teacher sign in</h2><p class="small">Use an email and password. The first time, choose “Create account”.</p>
+<div class="row"><input id="email" type="email" placeholder="Teacher email" autocomplete="username"><input id="password" type="password" placeholder="Password" autocomplete="current-password"><button id="sign-in-btn">Sign in</button><button id="register-btn" class="secondary">Create account</button></div><p id="auth-message" class="error" role="alert"></p></section>
+<section id="dashboard-panel" class="hidden">
+<div class="panel row"><div style="flex:1"><strong id="teacher-email"></strong><p class="small">Only classrooms created by this teacher account appear here.</p></div><button id="sign-out-btn" class="secondary">Sign out</button></div>
+<div class="panel"><h2>Your classrooms</h2><div class="row"><input id="class-name-input" maxlength="50" placeholder="Class name (e.g. Grade 5 Math)"><button id="create-class-btn">Create classroom</button></div><p id="class-message" class="small"></p><div class="row"><label for="class-select">Selected classroom:</label><select id="class-select"><option value="">Choose a classroom</option></select><button id="refresh-btn" class="secondary">Refresh data</button></div><div id="class-code-display" class="small"></div></div>
+<div id="stats-area" class="hidden"><div class="summary">
+<div class="summary-card"><div class="label">Students</div><div class="value" id="stat-students">—</div></div>
+<div class="summary-card"><div class="label">Total Questions</div><div class="value" id="stat-attempted">—</div></div>
+<div class="summary-card"><div class="label">Avg Accuracy</div><div class="value" id="stat-accuracy">—</div></div>
+<div class="summary-card"><div class="label">Top Score</div><div class="value" id="stat-top">—</div></div></div>
+<div class="panel"><table><thead><tr><th>#</th><th>Student</th><th>Points</th><th>Correct</th><th>Attempted</th><th>Accuracy</th></tr></thead><tbody id="teacher-student-table"><tr><td colspan="6" class="no-data">Choose a classroom.</td></tr></tbody></table></div></div>
+</section></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <script>
-  const firebaseConfig = {
-    apiKey: "AIzaSyAzvhvP1xYTvoW1SPURneDwpdCYj_NXAFk",
-    authDomain: "student-math-practice.firebaseapp.com",
-    databaseURL: "https://student-math-practice-default-rtdb.firebaseio.com",
-    projectId: "student-math-practice",
-    storageBucket: "student-math-practice.firebasestorage.app",
-    messagingSenderId: "817731587245",
-    appId: "1:817731587245:web:13aa1c244f7ce18e0cca24"
-  };
-
-  firebase.initializeApp(firebaseConfig);
-  const db = firebase.database();
-
-  function loadData() {
-    const tbody = document.getElementById("teacher-student-table");
-    tbody.innerHTML = `<tr><td colspan="6" class="no-data">Loading...</td></tr>`;
-
-    db.ref("students").once("value").then(snapshot => {
-      tbody.innerHTML = "";
-
-      if (!snapshot.exists()) {
-        tbody.innerHTML = `<tr><td colspan="6" class="no-data">No student data yet</td></tr>`;
-        return;
-      }
-
-      const students = [];
-
-snapshot.forEach(child => {
-  console.log("KEY:", child.key);
-  console.log("VALUE:", child.val());
-
-   students.push({
-        id: child.key,
-        ...child.val()
-      });
-});
-      students.sort((a, b) => (b.points || 0) - (a.points || 0));
-     
-console.log("FINAL STUDENTS ARRAY:", students);
-console.log("STUDENTS LENGTH:", students.length);
-     
-      const totalStudents  = students.length;
-      const totalAttempted = students.reduce((s, x) => s + (x.attempted || 0), 0);
-      const totalCorrect   = students.reduce((s, x) => s + (x.correct   || 0), 0);
-      const avgAccuracy    = totalAttempted > 0
-        ? Math.round((totalCorrect / totalAttempted) * 100) : 0;
-      const topScore = students[0]?.points || 0;
-
-      document.getElementById("stat-students").textContent  = totalStudents;
-      document.getElementById("stat-attempted").textContent = totalAttempted;
-      document.getElementById("stat-accuracy").textContent  = avgAccuracy + "%";
-      document.getElementById("stat-top").textContent       = topScore;
-
-      tbody.innerHTML = students.map((s, i) => {
-        const correct   = s.correct   || 0;
-        const attempted = s.attempted || 0;
-        const pct       = attempted > 0
-          ? Math.round((correct / attempted) * 100) : 0;
-        const barClass  = pct >= 75 ? "" : pct >= 50 ? "mid" : "low";
-
-        return `
-          <tr>
-            <td>${i + 1}</td>
-            <td>${s.name || "Unknown"}</td>
-            <td><strong>${s.points || 0}</strong></td>
-            <td>${correct}</td>
-            <td>${attempted}</td>
-            <td>
-              <span class="acc-label">${pct}%</span>
-              <span class="accuracy-bar-wrap">
-                <span class="accuracy-bar ${barClass}" style="width:${pct}px"></span>
-              </span>
-            </td>
-          </tr>`;
-      }).join("");
-
-    }).catch(err => {
-      tbody.innerHTML = `<tr><td colspan="6" class="no-data">
-        Error loading data: ${err.message}
-      </td></tr>`;
-    });
-  }
-
-  document.addEventListener("DOMContentLoaded", () => {
-    document.getElementById("refresh-btn").addEventListener("click", loadData);
-    loadData();
-  });
-</script>
-
-</body>
-</html>
-
-  console.log("KEY:", child.key);
-  console.log("VALUE:", child.val());
+const firebaseConfig={
+ apiKey:"REPLACE_WITH_YOUR_FIREBASE_API_KEY",
+ authDomain:"REPLACE_WITH_YOUR_PROJECT_ID.firebaseapp.com",
+ databaseURL:"https://REPLACE_WITH_YOUR_DATABASE_NAME-default-rtdb.firebaseio.com",
+ projectId:"REPLACE_WITH_YOUR_PROJECT_ID",
+ storageBucket:"REPLACE_WITH_YOUR_PROJECT_ID.firebasestorage.app",
+ messagingSenderId:"REPLACE_WITH_YOUR_MESSAGING_SENDER_ID",
+ appId:"REPLACE_WITH_YOUR_APP_ID"
+};
+firebase.initializeApp(firebaseConfig);const auth=firebase.auth(),db=firebase.database();let currentUid=null,currentCode="";
+const $=id=>document.getElementById(id);
+function message(id,text,kind="error"){$(id).textContent=text;$(id).className=kind}
+async function register(){const email=$("email").value.trim(),password=$("password").value;if(!email||password.length<6){message("auth-message","Enter an email and a password of at least 6 characters.");return}try{await auth.createUserWithEmailAndPassword(email,password)}catch(e){message("auth-message",e.message)}}
+async function signIn(){try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value)}catch(e){message("auth-message",e.message)}}
+async function createClass(){const name=$("class-name-input").value.trim();if(!name){message("class-message","Enter a classroom name.");return}const btn=$("create-class-btn");btn.disabled=true;try{
+ // 12 random characters from an unambiguous alphabet; this is a bearer-style join code.
+ const alphabet="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let code="";const bytes=new Uint8Array(12);crypto.getRandomValues(bytes);for(const b of bytes)code+=alphabet[b%alphabet.length];
+ const classroom={ownerUid:currentUid,className:name,createdAt:firebase.database.ServerValue.TIMESTAMP};
+ await db.ref(`classrooms/${code}`).set(classroom);
+ await db.ref(`teacherClassrooms/${currentUid}/${code}`).set({className:name,createdAt:firebase.database.ServerValue.TIMESTAMP});
+ $("class-name-input").value="";message("class-message",`Classroom created. Share this code with your students: ${code}`,"success");await loadClasses(code);
+ }catch(e){message("class-message",`Could not create classroom: ${e.message}`)}finally{btn.disabled=false}}
+async function loadClasses(selectCode=""){const sel=$("class-select");sel.replaceChildren(new Option("Choose a classroom",""));try{const snap=await db.ref(`teacherClassrooms/${currentUid}`).once("value");const rows=[];snap.forEach(c=>rows.push({code:c.key,...c.val()}));rows.sort((a,b)=>(a.className||"").localeCompare(b.className||""));rows.forEach(c=>sel.add(new Option(`${c.className} (${c.code})`,c.code)));if(selectCode)sel.value=selectCode;if(sel.value)await loadData();else{$("stats-area").classList.add("hidden");$("class-code-display").textContent=""}}catch(e){message("class-message",`Could not load classrooms: ${e.message}`)}}
+async function loadData(){const code=$("class-select").value;if(!code)return;currentCode=code;$("stats-area").classList.remove("hidden");$("class-code-display").textContent=`Student join code: ${code} — share this code only with students in this class.`;const tbody=$("teacher-student-table");tbody.innerHTML='<tr><td colspan="6" class="no-data">Loading...</td></tr>';try{
+ const snap=await db.ref(`classrooms/${code}/students`).once("value");const students=[];snap.forEach(c=>students.push({id:c.key,...c.val()}));students.sort((a,b)=>(b.points||0)-(a.points||0));
+ const attempted=students.reduce((n,s)=>n+(s.attempted||0),0),correct=students.reduce((n,s)=>n+(s.correct||0),0),accuracy=attempted?Math.round(correct/attempted*100):0;
+ $("stat-students").textContent=students.length;$("stat-attempted").textContent=attempted;$("stat-accuracy").textContent=accuracy+"%";$("stat-top").textContent=students[0]?.points||0;
+ tbody.replaceChildren();if(!students.length){const tr=tbody.insertRow(),td=tr.insertCell();td.colSpan=6;td.className="no-data";td.textContent="No student data yet";return}
+ students.forEach((s,i)=>{const tr=tbody.insertRow();[i+1,s.name||"Student",s.points||0,s.correct||0,s.attempted||0].forEach(v=>tr.insertCell().textContent=String(v));const td=tr.insertCell(),pct=s.attempted?Math.round((s.correct||0)/s.attempted*100):0;td.textContent=pct+"%"})
+ }catch(e){tbody.innerHTML="";const tr=tbody.insertRow(),td=tr.insertCell();td.colSpan=6;td.className="no-data";td.textContent=`Could not load data: ${e.message}`}}
+function showSignedIn(user){currentUid=user.uid;$("auth-panel").classList.add("hidden");$("dashboard-panel").classList.remove("hidden");$("teacher-email").textContent=user.email||"Teacher account";loadClasses()}
+function showSignedOut(){$("auth-panel").classList.remove("hidden");$("dashboard-panel").classList.add("hidden");currentUid=null;currentCode=""}
+document.addEventListener("DOMContentLoaded",()=>{$("sign-in-btn").onclick=signIn;$("register-btn").onclick=register;$("sign-out-btn").onclick=()=>auth.signOut();$("create-class-btn").onclick=createClass;$("refresh-btn").onclick=loadData;$("class-select").onchange=loadData;auth.onAuthStateChanged(user=>user?showSignedIn(user):showSignedOut())});
+</script></body></html>
